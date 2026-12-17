@@ -28,4 +28,8 @@ public class ProductRequestDTO {
     @DecimalMin("0.01")
     private BigDecimal price;
 
+    @DecimalMin(
+        value = "0.01",
+        message = "El precio debe ser mayor a cero"
+    )
 }
