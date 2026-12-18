@@ -5,6 +5,9 @@ import com.marcelo.purchase.entity.Product;
 import com.marcelo.purchase.service.ProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import com.marcelo.purchase.dto.ProductRequestDTO;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -26,6 +29,34 @@ public class ProductController {
     @GetMapping("/{id}")
     public ResponseEntity<Product> findById(@PathVariable Long id) {
         return productService.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Product> create(
+            @Valid @RequestBody ProductRequestDTO requestDTO) {
+
+        Product savedProduct = productService.create(requestDTO);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(savedProduct);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Product> update(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductRequestDTO request) {
+
+        Product product = Product.builder()
+                .code(request.getCode())
+                .name(request.getName())
+                .description(request.getDescription())
+                .price(request.getPrice())
+                .build();
+
+        return productService.update(id, product)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

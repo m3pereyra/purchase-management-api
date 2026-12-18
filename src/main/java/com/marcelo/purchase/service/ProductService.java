@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import com.marcelo.purchase.exception.DuplicateProductCodeException;
 import java.util.List;
 import java.util.Optional;
+import com.marcelo.purchase.dto.ProductRequestDTO;
 
 @Service
 public class ProductService {
@@ -24,16 +25,23 @@ public class ProductService {
         return productRepository.findById(id);
     }
 
-    public Product save(Product product) {
+    public Product create(ProductRequestDTO requestDTO) {
 
-        if (productRepository.existsByCode(product.getCode())) {
+        if (productRepository.existsByCode(requestDTO.getCode())) {
             throw new DuplicateProductCodeException(
-                "Ya existe un producto con el codigo " + product.getCode()
+                "Ya existe un producto con el codigo " + requestDTO.getCode()
             );
         }
-
+    
+        Product product = Product.builder()
+                .code(requestDTO.getCode())
+                .name(requestDTO.getName())
+                .description(requestDTO.getDescription())
+                .price(requestDTO.getPrice())
+                .active(true)
+                .build();
+    
         return productRepository.save(product);
-
     }
 
     public Optional<Product> update(Long id, Product productDetails) {

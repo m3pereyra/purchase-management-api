@@ -25,7 +25,6 @@ public class ProductRequestDTO {
     private String description;
 
     @NotNull(message = "El precio es obligatorio")
-    @DecimalMin("0.01")
     @DecimalMin(
         value = "0.01",
         message = "El precio debe ser mayor a cero"
