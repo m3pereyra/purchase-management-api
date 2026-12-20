@@ -36,16 +36,6 @@ public class SupplierService {
         return supplierRepository.save(supplier);
     }
 
-    public boolean deleteById(Long id) {
-
-        if (!supplierRepository.existsById(id)) {
-            return false;
-        }
-
-        supplierRepository.deleteById(id);
-        return true;
-    }
-
     public Optional<Supplier> update(Long id, Supplier supplierDetails) {
 
         return supplierRepository.findById(id)
@@ -66,5 +56,15 @@ public class SupplierService {
 
                     return supplierRepository.save(existingSupplier);
                 });
+    }
+
+    public boolean deleteById(Long id) {
+        return supplierRepository.findById(id)
+            .map(supplier -> {
+                supplier.setActive(false);
+                supplierRepository.save(supplier);
+                return true;
+            })
+            .orElse(false);
     }
 }
